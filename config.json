@@ -1,0 +1,26 @@
+{
+  "server": {
+    "port": 3000
+  },
+  "database": {
+    "path": "india_realestate.db",
+    "table": "properties",
+    "queryTimeoutMs": 4000,
+    "maxPreviewRows": 50,
+    "maxDisplayRows": 500
+  },
+  "llm": {
+    "baseUrl": "https://gpt.kottesh.deno.net/v1",
+    "apiKey": "",
+    "model": "gpt-5.4-mini",
+    "temperature": 0,
+    "mock": false
+  },
+  "reflexion": {
+    "maxTrials": 10,
+    "memorySize": 3
+  },
+  "schema": {
+    "summary": "Indian real-estate brokerage database (prices in INR). Six related tables — use JOINs.\n\nTABLE cities\n- city_id (PK)\n- city_name (TEXT): e.g. Mumbai, Bengaluru, Delhi, Pune, Hyderabad, Chennai, Gurugram, Kolkata, Ahmedabad, Jaipur, Kochi, Indore\n- state (TEXT)\n- tier (INTEGER): 1 or 2\n\nTABLE localities\n- locality_id (PK)\n- city_id (FK -> cities.city_id)\n- locality_name (TEXT): most locality names are stored exactly (e.g. 'OMR', 'Adyar', 'Powai'). A FEW localities have spelling variants in the data — this is the COMPLETE list of localities that have variants:\n    Whitefield -> [Whitefield, White Field, Whitefld]\n    Koramangala -> [Koramangala, Koramangla]\n    Gachibowli -> [Gachibowli, Gachibowly, Gachbowli]\n    Hinjewadi -> [Hinjewadi, Hinjawadi]\n    HSR Layout -> [HSR Layout, HSR, H S R Layout]\n    Andheri -> [Andheri, Andheri East, Andheri West]\n  Only these localities have variants; every other locality name is exact and needs no variant handling. When filtering one of the above, include all its variants.\n- pin_code (TEXT): may be NULL\n- micro_market (TEXT): Prime / Emerging / Suburban / CBD\n\nTABLE agents\n- agent_id (PK)\n- agent_name (TEXT)\n- brokerage (TEXT): e.g. Anarock, PropTiger, Square Yards, NoBroker\n- city_id (FK -> cities.city_id)\n- rera_reg_no (TEXT): may be NULL (agent not RERA-registered)\n- commission_pct (REAL): may be NULL\n- joined_on (TEXT, YYYY-MM-DD)\n\nTABLE properties\n- property_id (PK)\n- locality_id (FK -> localities.locality_id)\n- property_type (TEXT): Apartment, Villa, Independent House, Plot, Builder Floor, Studio\n- bhk (INTEGER): bedrooms; NULL for Plot\n- carpet_sqft (INTEGER), builtup_sqft (INTEGER)\n- floor_no, total_floors (INTEGER): NULL for Plot\n- age_years (INTEGER)\n- furnishing (TEXT): Furnished / Semi-Furnished / Unfurnished; NULL for Plot\n- facing (TEXT), parking (INTEGER)\n- rera_approved (TEXT): WARNING messy values 'Yes','yes' (same), typo 'Aproved' (means approved), 'No', 'Pending'. Treat Yes/yes/Aproved as approved.\n\nTABLE listings\n- listing_id (PK)\n- property_id (FK -> properties.property_id)\n- agent_id (FK -> agents.agent_id)\n- listing_type (TEXT): WARNING variants: 'Sale', 'Resale'/'Re-Sale' (same, a resale), 'Rent', 'Lease' (Rent and Lease are both rentals).\n- ask_price (INTEGER): sale asking price in INR; NULL for rentals\n- monthly_rent (INTEGER): NULL for sale listings\n- maintenance (INTEGER): may be NULL\n- listed_on (TEXT, YYYY-MM-DD)\n- status (TEXT): WARNING variants 'Active'/'Actve' (same), 'Under Offer'/'Under-Offer' (same), 'Sold', 'Rented', 'Withdrawn'.\n\nTABLE sales\n- sale_id (PK)\n- listing_id (FK -> listings.listing_id)\n- sale_price (INTEGER): actual closing price in INR\n- closed_on (TEXT, YYYY-MM-DD)\n- payment_mode (TEXT): 'Home Loan', 'Cash', 'Self + Loan'\n- buyer_city_id (FK -> cities.city_id): buyer's home city\n- loan_taken (TEXT): 'Yes'/'No'\n\nData-quality rule: when filtering locality_name, rera_approved, listing_type, or status by a value, include ALL spelling/typo variants or results may be wrong. Prices are large INR integers (1 crore = 10,000,000; 1 lakh = 100,000)."
+  }
+}

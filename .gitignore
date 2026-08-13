@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Python virtualenv (unrelated to this project, left in place)
+.venv/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+*.log
+
+# SQLite WAL sidecars — ephemeral, recreated while any connection is open.
+# india_realestate.db itself is TRACKED: it is the deterministic data asset
+# (rebuilt with `npm run db`).
+*.db-shm
+*.db-wal
+
+# Editors / misc
+.vscode/
+.idea/
+*.swp

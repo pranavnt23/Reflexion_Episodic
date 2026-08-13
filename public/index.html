@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reflexion — the SQL analyst that shows its working</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbfcfd' stroke='%23e5e9ef'/%3E%3Cline x1='11' y1='6' x2='11' y2='26' stroke='%233538cd' stroke-width='1.6'/%3E%3Ccircle cx='11' cy='10' r='2.4' fill='%23fbfcfd' stroke='%233538cd' stroke-width='1.6'/%3E%3Cpath d='M11 17.5l1.6 1.6 3-3' fill='none' stroke='%230f7a5a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='23' r='2.4' fill='%23fbfcfd' stroke='%23b4441f' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+  <script src="/app.js" type="module" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <p class="logo-title">Reflexion</p>
+          <p class="logo-sub">text-to-SQL agent</p>
+        </div>
+        <button type="button" id="collapse-btn" class="collapse-btn"
+          aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="9.5" y1="4.5" x2="9.5" y2="19.5" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" id="new-chat" class="new-chat">
+        <span aria-hidden="true">＋</span> New conversation
+      </button>
+
+      <div class="side-section">
+        <p class="side-label">Try asking</p>
+        <ul id="samples" class="samples"></ul>
+      </div>
+
+      <details class="side-section side-schema">
+        <summary>Database schema &amp; quirks</summary>
+        <pre id="schema-pre"><code></code></pre>
+      </details>
+
+      <div class="side-foot">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="model-chip">connecting…</span>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <button type="button" id="menu-btn" class="icon-btn" aria-label="Show sidebar" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="9.5" y1="4.5" x2="9.5" y2="19.5" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </button>
+
+      <div id="thread" class="thread" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <p class="welcome-eyebrow">Reflexion &middot; text-to-SQL</p>
+          <h1>I don't just answer &mdash;<br />I <em>check my own working.</em></h1>
+          <p class="welcome-lede">Ask about the Indian property register. I draft the SQL,
+             run it read-only, judge the result, and if it's wrong I reflect and try again.
+             Every trial is on the worksheet.</p>
+          <div class="welcome-chips" id="welcome-chips"></div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="ask-form" class="composer">
+          <textarea id="q" name="q" rows="1" required
+            placeholder="Ask about the Indian property data…"
+            autocomplete="off"></textarea>
+          <button type="submit" id="ask-btn" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M4 12l16-8-6 8 6 8z" fill="currentColor"/>
+            </svg>
+          </button>
+        </form>
+        <div class="composer-hint" id="composer-hint">
+          <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line · read-only queries
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Templates -->
+  <template id="msg-user-tpl">
+    <div class="msg msg-user">
+      <div class="bubble"></div>
+    </div>
+  </template>
+
+  <template id="msg-assistant-tpl">
+    <div class="msg msg-assistant">
+      <span class="avatar" aria-hidden="true"></span>
+      <div class="msg-body">
+        <div class="steps"></div>
+        <div class="answer" hidden></div>
+        <div class="turn-meta" hidden></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="step-tpl">
+    <details class="step">
+      <summary>
+        <span class="step-tick" aria-hidden="true"></span>
+        <span class="step-role"></span>
+        <span class="step-summary"></span>
+        <span class="step-caret" aria-hidden="true">▾</span>
+      </summary>
+      <div class="step-body"></div>
+    </details>
+  </template>
+</body>
+</html>
